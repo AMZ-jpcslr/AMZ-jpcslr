@@ -44,10 +44,7 @@ function defs(t, extra = '') {
     '<filter id="lamp" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".78 .12 .02 0 0  .08 .72 .05 0 0  .04 .06 .58 0 0  0 0 0 1 0"/></filter>' +
     '<filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="' + t.shadow + '" flood-opacity="1"/></filter>' +
     extra + '</defs>' +
-    '<style>.spin{transform-box:fill-box;transform-origin:center;animation:spin var(--p,40s) linear infinite}.rev{animation-direction:reverse}' +
-    '.needle{transform-box:view-box;animation:sweep 9s ease-in-out infinite alternate}' +
-    '@keyframes spin{to{transform:rotate(360deg)}}@keyframes sweep{from{transform:rotate(-62deg)}to{transform:rotate(38deg)}}' +
-    '@media (prefers-reduced-motion: reduce){.spin,.needle{animation:none}}</style>';
+    '';
 }
 
 // 歯車：(x,y)は中心、sizeは直径
@@ -138,7 +135,7 @@ function topbar(w, t, p, pad) {
 
 export function hero(p, {mobile = false, theme = 'day'} = {}) {
   const t = themes[theme];
-  const title = p.name + ' / ' + p.nameEn + ' — 紙と真鍮と歯車でできた、からくり修理屋の工房。';
+  const title = p.name + ' / ' + p.nameEn + ' — ' + p.tagline;
   if (mobile) {
     const W = 640, H = 1040, pad = 34;
     return svg(W, H, t, paper(W, H, t) + topbar(W, t, p, pad) +
@@ -146,7 +143,7 @@ export function hero(p, {mobile = false, theme = 'day'} = {}) {
       '<text x="' + pad + '" y="236" font-family="' + SERIF + '" font-size="66" letter-spacing="-3" fill="' + t.ink + '">Welcome to my</text>' +
       '<text x="' + pad + '" y="310" font-family="' + SERIF + '" font-style="italic" font-size="66" letter-spacing="-2.5" fill="' + t.green + '">GitHub profile.</text>' +
       '<path d="M' + (pad + 4) + ' 334C' + (pad + 150) + ' 322 ' + (pad + 330) + ' 320 ' + (pad + 420) + ' 326" fill="none" stroke="' + t.rust + '" stroke-width="3.2" stroke-linecap="round"/>' +
-      lines(pad, 384, ['紙と真鍮と歯車でできた、', 'からくり修理屋の工房へようこそ。'], 24, 38, t.ink, MINCHO, ' letter-spacing="2"') +
+      lines(pad, 386, p.tagline.split(/(?<=、)/), 28, 44, t.ink, MINCHO, ' letter-spacing="1" font-weight="700"') +
       '<text x="' + pad + '" y="476" font-family="' + SANS + '" font-size="19" fill="' + t.soft + '">' + esc(p.name) + '　/　' + esc(p.affiliation) + '</text>' +
       blueprint(70, 548, 500, 400, t, 'working.webp', 1.02) +
       rail(pad, W - 120, 1000, t) + gear('gBrass', W - 86, 994, 46, 40) + gear('gGreen', W - 52, 986, 32, 26, true), title);
@@ -157,7 +154,7 @@ export function hero(p, {mobile = false, theme = 'day'} = {}) {
     '<text x="' + pad + '" y="282" font-family="' + SERIF + '" font-size="84" letter-spacing="-4.5" fill="' + t.ink + '">Welcome to my</text>' +
     '<text x="' + pad + '" y="374" font-family="' + SERIF + '" font-style="italic" font-size="84" letter-spacing="-3.5" fill="' + t.green + '">GitHub profile.</text>' +
     '<path d="M' + (pad + 4) + ' 402C' + (pad + 180) + ' 388 ' + (pad + 400) + ' 386 ' + (pad + 520) + ' 393" fill="none" stroke="' + t.rust + '" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<text x="' + pad + '" y="456" font-family="' + MINCHO + '" font-size="21" letter-spacing="2.4" fill="' + t.ink + '">紙と真鍮と歯車でできた、からくり修理屋の工房へようこそ。</text>' +
+    '<text x="' + pad + '" y="456" font-family="' + MINCHO + '" font-size="26" font-weight="700" letter-spacing="1" fill="' + t.ink + '">' + esc(p.tagline) + '</text>' +
     '<text x="' + pad + '" y="494" font-family="' + SANS + '" font-size="16" fill="' + t.soft + '">' + esc(p.name) + '　/　' + esc(p.affiliation) + '</text>' +
     plate(pad, 524, 250, 50, 'ポートフォリオへ  ↗', 17) +
     blueprint(778, 150, 424, 372, t, 'working.webp', 1) +
@@ -232,33 +229,31 @@ export function about(p, {theme = 'day', mobile = false} = {}) {
     '<text x="' + (x + 32 * s) + '" y="' + (y + h - 62 * s) + '" font-family="' + MINCHO + '" font-size="' + 24 * s + '" letter-spacing="4" fill="' + brass.ivory + '">' + esc(p.name) + '</text>' +
     '<text x="' + (x + 32 * s) + '" y="' + (y + h - 30 * s) + '" font-family="' + SANS + '" font-size="' + 15 * s + '" fill="' + brass.ivory + '" fill-opacity=".9">' + esc(p.affiliation) + '</text>' +
     '<image href="' + image('guide.webp') + '" xlink:href="' + image('guide.webp') + '" x="' + (x + w - 250 * s) + '" y="' + (y + h - 250 * s) + '" width="' + 260 * s + '" height="' + 250 * s + '"' + t.art + '/>';
-  const max = Math.max(...p.tools.map(x => x.months));
+  // ポートフォリオに合わせて使用歴の棒グラフはやめ、得意なことを先に、ツールは文章の一覧で示します。
   const tools = (x, y, w, s) => {
-    let out = '<text x="' + x + '" y="' + y + '" font-family="' + MINCHO + '" font-size="' + 24 * s + '" letter-spacing="3" fill="' + t.green + '">ツール使用歴</text><path d="M' + x + ' ' + (y + 16 * s) + 'H' + (x + w) + '" stroke="' + t.line + '"/>';
-    p.tools.forEach((tool, i) => {
-      const ty = y + 54 * s + i * 42 * s, ratio = Math.max(.05, tool.months / max);
-      out += '<text x="' + x + '" y="' + ty + '" font-family="' + SANS + '" font-size="' + 17 * s + '" fill="' + t.ink + '">' + esc(tool.name) + '</text>' +
-        '<text x="' + (x + w) + '" y="' + ty + '" text-anchor="end" font-family="' + SANS + '" font-size="' + 15 * s + '" fill="' + t.soft + '">' + esc(tool.label) + '</text>' +
-        '<rect x="' + x + '" y="' + (ty + 9 * s) + '" width="' + w + '" height="' + 5 * s + '" rx="2" fill="' + t.track + '"/>' +
-        '<rect x="' + x + '" y="' + (ty + 9 * s) + '" width="' + (w * ratio).toFixed(1) + '" height="' + 5 * s + '" rx="2" fill="' + (theme === 'day' ? '#788c77' : brass.brass) + '"/>';
+    const head = (hy, label) => '<text x="' + x + '" y="' + hy + '" font-family="' + MINCHO + '" font-size="' + 24 * s + '" letter-spacing="3" fill="' + t.green + '">' + label + '</text><path d="M' + x + ' ' + (hy + 16 * s) + 'H' + (x + w) + '" stroke="' + t.line + '"/>';
+    let out = head(y, '得意なこと');
+    p.skills.forEach((skill, i) => {
+      const sy = y + 36 * s + i * 50 * s;
+      out += '<rect x="' + x + '" y="' + sy + '" width="' + w + '" height="' + 40 * s + '" rx="4" fill="' + t.chip + '" stroke="' + t.line + '"/>' +
+        '<text x="' + (x + 16 * s) + '" y="' + (sy + 27 * s) + '" font-family="' + MONO + '" font-size="' + 15 * s + '" fill="' + t.rust + '">' + (i + 1) + '</text>' +
+        '<text x="' + (x + 40 * s) + '" y="' + (sy + 27 * s) + '" font-family="' + SANS + '" font-size="' + 18 * s + '" font-weight="700" fill="' + t.ink + '">' + esc(skill) + '</text>';
     });
-    const sy = y + 54 * s + p.tools.length * 42 * s + 18 * s;
-    out += '<text x="' + x + '" y="' + sy + '" font-family="' + MINCHO + '" font-size="' + 24 * s + '" letter-spacing="3" fill="' + t.green + '">スキル</text>';
-    let cx = x;
-    for (const skill of p.skills) {
-      const cw = [...skill].reduce((a, ch) => a + (/[\u0000-ÿ]/.test(ch) ? .6 : 1), 0) * 16 * s + 30 * s;
-      out += '<rect x="' + cx + '" y="' + (sy + 18 * s) + '" width="' + cw + '" height="' + 36 * s + '" rx="3" fill="' + t.chip + '" stroke="' + t.line + '"/>' +
-        '<text x="' + (cx + cw / 2) + '" y="' + (sy + 42 * s) + '" text-anchor="middle" font-family="' + SANS + '" font-size="' + 16 * s + '" fill="' + t.ink + '">' + esc(skill) + '</text>';
-      cx += cw + 10 * s;
-    }
+    const ty = y + 36 * s + p.skills.length * 50 * s + 44 * s;
+    out += head(ty, '使っているツール');
+    const col = w / 2;
+    p.tools.forEach((tool, i) => {
+      const tx = x + (i % 2) * col, ry = ty + 50 * s + Math.floor(i / 2) * 34 * s;
+      out += '<text x="' + tx + '" y="' + ry + '" font-family="' + SANS + '" font-size="' + 17 * s + '" fill="' + t.ink + '">' + esc(tool.name) + '<tspan font-size="' + 14 * s + '" fill="' + t.soft + '">　' + esc(tool.label) + '</tspan></text>';
+    });
     return out;
   };
   if (mobile) {
     const W = 640, H = 1000;
-    return svg(W, H, t, paper(W, H, t, 22) + nameplate(30, 30, 580, 380, 1.15) + tools(40, 482, 560, 1.2), title);
+    return svg(W, H, t, paper(W, H, t, 22) + nameplate(30, 30, 580, 380, 1.15) + tools(40, 470, 560, 1.15), title);
   }
   const W = 1280, H = 520;
-  return svg(W, H, t, paper(W, H, t, 20) + nameplate(40, 40, 600, 440, 1.15) + tools(690, 76, 550, 1), title);
+  return svg(W, H, t, paper(W, H, t, 20) + nameplate(40, 40, 600, 440, 1.15) + tools(690, 70, 550, 1), title);
 }
 
 export function divider({theme = 'day'} = {}) {

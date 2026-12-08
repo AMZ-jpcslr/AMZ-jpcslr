@@ -10,7 +10,8 @@ const e = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'
 const site = new URL(p.portfolio);
 if (site.protocol !== 'https:' || site.username || site.password || !/^[a-z0-9-]{1,39}$/i.test(p.username)) throw Error('Invalid URL or username.');
 function text(v) { if (typeof v !== 'string' || !v.trim() || /[\u0000-\u001f]/u.test(v)) throw Error('Invalid profile text'); }
-[p.name, p.nameEn, p.about, p.affiliation, ...p.skills].forEach(text);
+[p.name, p.nameEn, p.about, p.affiliation, p.tagline, p.lead, ...p.skills, ...p.principles].forEach(text);
+if (!(p.featured > 0 && p.featured <= p.projects.length)) throw Error('Invalid featured count.');
 if ([...p.nameEn].length > 25) throw Error('Header name too long.');
 if (!Array.isArray(p.tools) || !p.tools.length) throw Error('No tools.');
 for (const tool of p.tools) { text(tool.name); text(tool.label); if (!(tool.months > 0)) throw Error('Invalid tool months'); }
@@ -32,7 +33,7 @@ const variants = (name, make) => {
 variants('hero', o => hero(p, o));
 variants('heading-message', o => heading('MESSAGE', 'Message', '自己紹介', o));
 variants('heading-works', o => heading('WORKS', 'Works', '作品一覧', o));
-variants('heading-about', o => heading('ABOUT', 'About Me', '経歴とスキル', o));
+variants('heading-about', o => heading('ABOUT', 'About Me', '得意なこととツール', o));
 p.projects.forEach((pr, i) => variants('work-' + pr.slug, o => card(pr, i, o)));
 variants('about', o => about(p, o));
 variants('divider', o => divider(o));
@@ -40,6 +41,7 @@ variants('divider', o => divider(o));
 const version = '?v=' + createHash('sha256').update([...art.values()].join('')).digest('hex').slice(0, 12);
 const a = (url, label) => '<a href="' + e(url) + '">' + label + '</a>';
 const repo = pr => 'https://github.com/' + p.username + '/' + pr.repository;
+const page = path => new URL(path, site).href;
 const detail = pr => new URL('projects/' + pr.slug + '/', site).href;
 const pic = (name, alt, {mobile = true} = {}) => {
   const f = s => 'assets/notebook/' + name + s + '.svg' + version;
@@ -51,16 +53,21 @@ const pic = (name, alt, {mobile = true} = {}) => {
 };
 
 const content = [
-  a(site.href, pic('hero', p.name + ' / ' + p.nameEn + '。紙と真鍮と歯車でできた、からくり修理屋の工房。懐中時計を修理するイラスト。')),
-  '<p align="center">' + a(site.href, 'Portfolio ↗') + '　·　' + a(new URL('about/', site).href, 'About me ↗') + '　·　' + a('https://github.com/' + p.username + '?tab=repositories', 'Repositories ↗') + '</p>',
+  a(site.href, pic('hero', p.name + ' / ' + p.nameEn + '。' + p.tagline + ' 懐中時計を修理するイラスト。')),
+  '<p align="center">' + [['', 'Portfolio'], ['thinking/', '考え方'], ['works/', '作品'], ['research/', '研究'], ['about/', 'About me']].map(([path, label]) => a(page(path), label + ' ↗')).join('　·　') + '</p>',
   pic('heading-message', 'Message / 自己紹介'),
+  '<p><strong>' + e(p.tagline) + '</strong><br>' + e(p.lead) + '</p>',
   '<p>' + e(p.about) + '</p>',
+  '<p>時間がない方は、ポートフォリオの' + a(page('#reading-guide'), '「はじめにお読みください」') + 'から順に読むと、得意なこと・考え方・代表作・研究が短く分かります。</p>',
+  '<p><b>開発で大事にしていること</b></p>',
+  '<ol>\n' + p.principles.map(x => '<li>' + e(x) + '</li>').join('\n') + '\n</ol>',
+  '<p align="right"><sub>' + a(page('thinking/'), '根拠になった取り組みは「考え方」のページへ ↗') + '</sub></p>',
   pic('heading-works', 'Works / 作品一覧'),
-  '<p>カードを押すとGitHubのリポジトリへ移動します。制作の背景はポートフォリオの各作品ページで読めます。</p>',
-  p.projects.map((pr, i) => a(repo(pr), pic('work-' + pr.slug, 'No. ' + String(i + 1).padStart(2, '0') + ' ' + pr.category + '：' + pr.title + '。' + pr.description)) +
-    '\n<p align="right"><sub>' + a(repo(pr), 'コード ↗') + '　·　' + a(detail(pr), '制作の背景 ↗') + '</sub></p>').join('\n\n'),
-  pic('heading-about', 'About Me / 経歴とスキル'),
-  a(new URL('about/', site).href, pic('about', p.nameEn + ' / ' + p.name + '、' + p.affiliation + '。ツール使用歴：' + p.tools.map(x => x.name + ' ' + x.label).join('、') + '。スキル：' + p.skills.join('、') + '。')),
+  '<p>はじめの' + p.featured + 'つが主要な作品です。カードを押すとGitHubのリポジトリへ移動します。課題・優先順位の判断・画面の改善は、ポートフォリオの各作品ページで読めます。</p>',
+  p.projects.map((pr, i) => (i === p.featured ? '<p><b>その他の作品</b></p>\n\n' : '') + a(repo(pr), pic('work-' + pr.slug, 'No. ' + String(i + 1).padStart(2, '0') + ' ' + pr.category + '：' + pr.title + '。' + pr.description)) +
+    '\n<p align="right"><sub>' + a(repo(pr), 'コード ↗') + '　·　' + a(detail(pr), '作品ページ ↗') + '</sub></p>').join('\n\n'),
+  pic('heading-about', 'About Me / 得意なこととツール'),
+  a(new URL('about/', site).href, pic('about', p.nameEn + ' / ' + p.name + '、' + p.affiliation + '。得意なこと：' + p.skills.join('、') + '。使っているツール：' + p.tools.map(x => x.name + ' ' + x.label).join('、') + '。')),
   pic('divider', '歯車とレールの区切り', {mobile: false}),
   '<p align="center"><sub>AMZ / PORTFOLIO</sub><br>' + a(site.href, 'ポートフォリオを見る ↗') + '</p>'
 ].join('\n\n') + '\n';

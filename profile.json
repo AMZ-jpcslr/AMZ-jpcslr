@@ -4,11 +4,13 @@
   "nameEn": "Yoma Kitaoka",
   "portfolio": "https://portfolio-amz-jpcslr.vercel.app/",
   "affiliation": "立命館大学 情報理工学部",
+  "tagline": "使う人の場面から考え、動き続けるものをつくる。",
+  "lead": "社会や身近な困りごとに取り組む、個人開発と研究をしています。",
   "about": "普段使う駅で次の電車を知りたいときや、声を出せずにDiscordの会話に入りづらいとき。そんな場面からアプリやBotをつくっています。使う人に試してもらい、最初に見たい情報や迷った操作を聞いて、次の改善を決めています。",
   "skills": [
-    "画面設計",
-    "Bot開発",
-    "AI研究"
+    "AIで「いつもと違う」を見つける",
+    "現場で動かし続ける仕組み",
+    "使う人の場面から考える画面設計"
   ],
   "tools": [
     {
@@ -56,6 +58,34 @@
       "description": "駅まで歩く時間と時刻表から、今出たらどの電車に乗れそうかを調べる。"
     },
     {
+      "slug": "weather",
+      "repository": "Shindo_Discord_Bot",
+      "title": "Shindo Bot",
+      "category": "防災通知Bot",
+      "description": "普段開いているDiscordで、地震や地域の気象情報を受け取る。"
+    },
+    {
+      "slug": "soccer",
+      "repository": "SSL-DEMO",
+      "title": "SSL Robot AI",
+      "category": "2Dシミュレーション",
+      "description": "ロボットの位置を評価し、移動先やパスの選び方をフィールド上で比較する。"
+    },
+    {
+      "slug": "proxy",
+      "repository": "ssl-inspection-prodxy",
+      "title": "Inspection Proxy",
+      "category": "通信検査ツール",
+      "description": "ブラウザーの通信を記録し、どんな内容がやり取りされたかをログで確かめる。"
+    },
+    {
+      "slug": "voice",
+      "repository": "Yomiage_Discord_Bot",
+      "title": "Yomiage Bot",
+      "category": "読み上げBot",
+      "description": "声を出せないときも、テキストを読み上げてDiscordの通話に参加できる。"
+    },
+    {
       "slug": "career",
       "repository": "Syukatu-Note",
       "title": "しゅうかつ手帳",
@@ -70,39 +100,18 @@
       "description": "文字・画像・時計を配置して、保存したレイアウトをOBSの配信画面に反映する。"
     },
     {
-      "slug": "voice",
-      "repository": "Yomiage_Discord_Bot",
-      "title": "Yomiage Bot",
-      "category": "読み上げBot",
-      "description": "声を出せないときも、テキストを読み上げてDiscordの通話に参加できる。"
-    },
-    {
-      "slug": "weather",
-      "repository": "Shindo_Discord_Bot",
-      "title": "Shindo Bot",
-      "category": "防災通知Bot",
-      "description": "普段開いているDiscordで、地震や地域の気象情報を受け取る。"
-    },
-    {
       "slug": "moral",
       "repository": "Artificial-Moral-Architecture",
       "title": "Artificial Moral Architecture",
       "category": "個人研究",
       "description": "AIが行動する前に、その選択が誰にどんな影響を与えるかを評価する研究。"
-    },
-    {
-      "slug": "proxy",
-      "repository": "ssl-inspection-prodxy",
-      "title": "Inspection Proxy",
-      "category": "通信検査ツール",
-      "description": "ブラウザーの通信を記録し、どんな内容がやり取りされたかをログで確かめる。"
-    },
-    {
-      "slug": "soccer",
-      "repository": "SSL-DEMO",
-      "title": "SSL Robot AI",
-      "category": "2Dシミュレーション",
-      "description": "ロボットの位置を評価し、移動先やパスの選び方をフィールド上で比較する。"
     }
-  ]
+  ],
+  "principles": [
+    "使う人の場面から考える",
+    "良い数字が出ても、実際に通用するかを疑う",
+    "つくったら、動かし続ける",
+    "AIを使っても、スピードと質を両立させる"
+  ],
+  "featured": 4
 }
