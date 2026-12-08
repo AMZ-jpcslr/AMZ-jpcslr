@@ -1,9 +1,9 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {hero, heading, card, about, divider} from './notebook-art.mjs';
+import {hero, heading, card, about, divider, fontText} from './notebook-art.mjs';
 
 const root = new URL('../', import.meta.url);
-if (process.argv.slice(2).some(a => a !== '--check')) throw Error('Use --check or no arguments.');
+if (process.argv.length > 3 || process.argv.slice(2).some(a => !['--check', '--font-chars'].includes(a))) throw Error('Use --check, --font-chars or no arguments.');
 const check = process.argv.includes('--check');
 const p = JSON.parse(await readFile(new URL('profile.json', root), 'utf8'));
 const e = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,6 +22,9 @@ for (const pr of p.projects) {
   seen.add(pr.slug); [pr.title, pr.description, pr.category].forEach(text);
 }
 
+// scripts/prepare-images.py が、埋め込むフォントに必要な文字を調べるために使います。
+if (process.argv.includes('--font-chars')) { console.log(JSON.stringify(fontText(p))); process.exit(0); }
+
 // 画像は 昼/夜 × PC/スマホ の4種類を生成し、<picture> で切り替えます。
 const art = new Map();
 const variants = (name, make) => {
@@ -31,9 +34,9 @@ const variants = (name, make) => {
   }
 };
 variants('hero', o => hero(p, o));
-variants('heading-message', o => heading('MESSAGE', 'Message', '自己紹介', o));
-variants('heading-works', o => heading('WORKS', 'Works', '作品一覧', o));
-variants('heading-about', o => heading('ABOUT', 'About Me', '得意なこととツール', o));
+variants('heading-message', o => heading('Message', '自己紹介', o));
+variants('heading-works', o => heading('Works', '作品一覧', o));
+variants('heading-about', o => heading('About Me', '得意なこととツール', o));
 p.projects.forEach((pr, i) => variants('work-' + pr.slug, o => card(pr, i, o)));
 variants('about', o => about(p, o));
 variants('divider', o => divider(o));
