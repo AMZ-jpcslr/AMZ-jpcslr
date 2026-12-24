@@ -17,13 +17,13 @@ root = Path(__file__).resolve().parent.parent
 out = root / 'assets' / 'source'
 out.mkdir(parents=True, exist_ok=True)
 
-def save(src, name, size, crop=None, quality=82):
+def save(src, name, size, crop=None, quality=82, align=.5):
     im = Image.open(site / src)
-    if crop:  # 指定の縦横比で上寄せに切り抜く
+    if crop:  # 指定の縦横比で上寄せに切り抜く（align は左右の位置。0 が左端）
         w, h = im.size
         tw = min(w, int(h * crop))
         th = int(tw / crop)
-        left = (w - tw) // 2
+        left = int((w - tw) * align)
         im = im.crop((left, 0, left + tw, th))
     im.thumbnail(size, Image.LANCZOS)
     im.save(out / name, 'WEBP', quality=quality, method=6)
@@ -32,13 +32,14 @@ def save(src, name, size, crop=None, quality=82):
 save('assets/workshop/working.webp', 'working.webp', (440, 550), quality=84)
 save('assets/workshop/guide.webp', 'guide.webp', (360, 347), quality=84)
 works = {
+    'ssd': 'assets/works/ssd.webp',
     'mania': 'assets/works/mania.webp', 'career': 'assets/works/career.webp',
     'stream': 'assets/works/stream.webp', 'voice': 'interaction-demos/media/voice.jpg',
     'weather': 'assets/works/weather.webp', 'moral': 'recordings/media/moral.jpg',
     'proxy': 'recordings/media/proxy.jpg', 'soccer': 'recordings/media/soccer.jpg',
 }
 for slug, src in works.items():  # ポートフォリオの作品カードと同じ 3:2 の窓に合わせる
-    save(src, f'work-{slug}.webp', (540, 360), crop=1.5, quality=74)
+    save(src, f'work-{slug}.webp', (540, 360), crop=1.5, quality=74, align=0 if slug == 'ssd' else .5)
 
 # ツールのアイコン（Devicon、MIT License）。ファイル名は「ツール名を小文字にして空白を除いたもの」です。
 icons = out / 'icons'

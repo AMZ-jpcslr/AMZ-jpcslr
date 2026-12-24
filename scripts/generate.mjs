@@ -20,7 +20,11 @@ const seen = new Set();
 for (const pr of p.projects) {
   if (!/^[a-z0-9-]+$/.test(pr.slug) || seen.has(pr.slug) || !/^[a-z0-9][a-z0-9_.-]*$/i.test(pr.repository)) throw Error('Invalid project');
   seen.add(pr.slug); [pr.title, pr.description, pr.category].forEach(text);
+  if (pr.link) { text(pr.link.label); if (!/^[a-z0-9/_-]+$/i.test(pr.link.path)) throw Error('Invalid project link'); }
 }
+// 最新作は主要作品の先頭に置き、「最新の個人開発」として作品一覧の前に大きく見せます。
+if (p.latest?.slug !== p.projects[0].slug || p.featured < 2) throw Error('Latest work must be the first featured project.');
+text(p.latest.text);
 
 // scripts/prepare-images.py が、埋め込むフォントに必要な文字を調べるために使います。
 if (process.argv.includes('--font-chars')) { console.log(JSON.stringify(fontText(p))); process.exit(0); }
@@ -35,6 +39,7 @@ const variants = (name, make) => {
 };
 variants('hero', o => hero(p, o));
 variants('heading-message', o => heading('Message', '自己紹介', o));
+variants('heading-latest', o => heading('Latest work', '最新の個人開発', o));
 variants('heading-works', o => heading('Works', '作品一覧', o));
 variants('heading-about', o => heading('About Me', '得意なこととツール', o));
 p.projects.forEach((pr, i) => variants('work-' + pr.slug, o => card(pr, i, o)));
@@ -55,20 +60,28 @@ const pic = (name, alt, {mobile = true} = {}) => {
     '<img src="' + f('') + '" width="100%" alt="' + e(alt) + '">\n</picture>';
 };
 
+const work = (pr, i) => a(repo(pr), pic('work-' + pr.slug, 'No. ' + String(i + 1).padStart(2, '0') + ' ' + pr.category + '：' + pr.title + '。' + pr.description)) +
+  '\n<p align="right"><sub>' + (pr.link ? a(repo(pr) + '/' + pr.link.path, e(pr.link.label) + ' ↗') : a(repo(pr), 'コード ↗')) + '　·　' + a(detail(pr), '作品ページ ↗') + '</sub></p>';
+
+// スマホの幅で、リンクの文字の途中で改行されないようにします。
+const nowrap = s => [...s.replaceAll(' ', '\u00a0')].join('\u2060');
+
 const content = [
   a(site.href, pic('hero', p.name + ' / ' + p.nameEn + '。' + p.tagline + ' 懐中時計を修理するイラスト。')),
-  '<p align="center">' + [['', 'Portfolio'], ['thinking/', '考え方'], ['works/', '作品'], ['research/', '研究'], ['about/', 'About me']].map(([path, label]) => a(page(path), label + ' ↗')).join('　·　') + '</p>',
+  '<p align="center">' + [['', 'Portfolio'], ['thinking/', '考え方'], ['works/', '作品'], ['research/', '研究'], ['about/', 'About me'], ['contact/', '連絡先']].map(([path, label]) => a(page(path), nowrap(label + ' ↗'))).join('　·　') + '</p>',
   pic('heading-message', 'Message / 自己紹介'),
   '<p><strong>' + e(p.tagline) + '</strong><br>' + e(p.lead) + '</p>',
   '<p>' + e(p.about) + '</p>',
-  '<p>時間がない方は、ポートフォリオの' + a(page('#reading-guide'), '「はじめにお読みください」') + 'から順に読むと、得意なこと・考え方・代表作・研究が短く分かります。</p>',
+  '<p>時間がない方は、まずポートフォリオの' + a(page('thinking/'), '「考え方」のページ') + 'をご覧ください。大事にしていることと、その根拠になった作品・研究が短く分かります。</p>',
+  pic('heading-latest', 'Latest work / 最新の個人開発'),
+  '<p>' + e(p.latest.text) + '</p>',
+  work(p.projects[0], 0),
   '<p><b>開発で大事にしていること</b></p>',
   '<ol>\n' + p.principles.map(x => '<li>' + e(x) + '</li>').join('\n') + '\n</ol>',
   '<p align="right"><sub>' + a(page('thinking/'), '根拠になった取り組みは「考え方」のページへ ↗') + '</sub></p>',
   pic('heading-works', 'Works / 作品一覧'),
-  '<p>はじめの' + p.featured + 'つが主要な作品です。カードを押すとGitHubのリポジトリへ移動します。課題・優先順位の判断・画面の改善は、ポートフォリオの各作品ページで読めます。</p>',
-  p.projects.map((pr, i) => (i === p.featured ? '<p><b>その他の作品</b></p>\n\n' : '') + a(repo(pr), pic('work-' + pr.slug, 'No. ' + String(i + 1).padStart(2, '0') + ' ' + pr.category + '：' + pr.title + '。' + pr.description)) +
-    '\n<p align="right"><sub>' + a(repo(pr), 'コード ↗') + '　·　' + a(detail(pr), '作品ページ ↗') + '</sub></p>').join('\n\n'),
+  '<p>最新作の' + e(p.projects[0].title) + 'と、はじめの' + (p.featured - 1) + 'つが主要な作品です。カードを押すとGitHubのリポジトリへ移動します。課題・優先順位の判断・画面の改善は、ポートフォリオの各作品ページで読めます。</p>',
+  p.projects.slice(1).map((pr, i) => (i + 1 === p.featured ? '<p><b>その他の作品</b></p>\n\n' : '') + work(pr, i + 1)).join('\n\n'),
   pic('heading-about', 'About Me / 得意なこととツール'),
   a(new URL('about/', site).href, pic('about', p.nameEn + ' / ' + p.name + '、' + p.affiliation + '。得意なこと：' + p.skills.join('、') + '。使っているツール：' + p.tools.map(x => x.name + ' ' + x.label).join('、') + '。')),
   pic('divider', '歯車とレールの区切り', {mobile: false}),
