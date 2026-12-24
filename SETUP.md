@@ -14,7 +14,7 @@ npm run preview
 
 [プレビュー](http://127.0.0.1:4175)または `preview.html` を開きます。画像はOSやGitHubの配色に合わせて昼（クリーム色）と夜（ポートフォリオの夜の工房の色）を切り替え、540px以下では縦長の画像を使います。プレビューの Light / Dark ボタンは本文の背景だけを切り替えるので、夜の画像を確認するときはOSのダークモードを使ってください。
 
-- `profile.json`: 名前、強みの一文（tagline）、自己紹介、所属、得意なこと（skills）、開発で大事にしていること（principles）、ツール、作品と掲載順。はじめの `featured` 件が主要作品で、その後に「その他の作品」が続きます。
+- `profile.json`: 名前、強みの一文（tagline）、自己紹介、所属、得意なこと（skills）、開発で大事にしていること（principles）、ツール、作品と掲載順。はじめの `featured` 件が主要作品で、その後に「その他の作品」が続きます。先頭の作品は `latest` の紹介文と一緒に「最新の個人開発」として見せます。ソースを公開していない作品は、`link` で「コード」の代わりのリンク（ダウンロードなど）を指定します。
 - `scripts/notebook-art.mjs`: ヘッダー、見出し、作品カード、About、区切りのSVGを生成します。色・素材・歯車の形はポートフォリオの `notebook/style.css`・`materials.css`・`mechanism.css` と `notebook/gears/` に合わせています。
 - `scripts/generate.mjs`: READMEとプレビューの組み立て。
 - `scripts/prepare-images.py`: ポートフォリオのリポジトリから、イラストと作品画面の縮小、ツールのアイコンのコピー、見出し用フォントの切り出し（画像で使う文字だけ）を行い、`assets/source/` へ保存します。画像を差し替えたときと、`profile.json` のユーザー名・名前・強みの一文を変えたときに手動で実行します（`pip install pillow fonttools brotli` の後、`python3 scripts/prepare-images.py ../Portfolio/site`）。フォントに文字が足りないときは `npm run build` がエラーで知らせます。

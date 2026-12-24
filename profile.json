@@ -51,6 +51,17 @@
   ],
   "projects": [
     {
+      "slug": "ssd",
+      "repository": "Help-Me-SSD-Releases",
+      "title": "Help Me SSD",
+      "category": "Windowsアプリ",
+      "description": "次のゲームが今の空き容量で入るか、何を片付ければ入るかが分かるアプリ。",
+      "link": {
+        "label": "ダウンロード",
+        "path": "releases/latest"
+      }
+    },
+    {
       "slug": "mania",
       "repository": "train_time",
       "title": "まにあう",
@@ -113,5 +124,9 @@
     "つくったら、動かし続ける",
     "AIを使っても、スピードと質を両立させる"
   ],
-  "featured": 4
+  "featured": 5,
+  "latest": {
+    "slug": "ssd",
+    "text": "Steam・Epic Gamesなどのゲームを容量順にまとめ、新作を入れるために何を移せば足りるかを提案するアプリです。一人で企画から配布まで行っています。2026年12月7日に公開し、1週間で18回のリリースを重ねて、配布ページからの累計ダウンロードは100を超えました。"
+  }
 }
