@@ -25,6 +25,7 @@ for (const pr of p.projects) {
 // 最新作は主要作品の先頭に置き、「最新の個人開発」として作品一覧の前に大きく見せます。
 if (p.latest?.slug !== p.projects[0].slug || p.featured < 2) throw Error('Latest work must be the first featured project.');
 text(p.latest.text);
+if (p.latest.press) { text(p.latest.press.label); if (!/^https:\/\/[^\s"<>]+$/.test(p.latest.press.url)) throw Error('Invalid press link'); }
 
 // scripts/prepare-images.py が、埋め込むフォントに必要な文字を調べるために使います。
 if (process.argv.includes('--font-chars')) { console.log(JSON.stringify(fontText(p))); process.exit(0); }
@@ -74,7 +75,7 @@ const content = [
   '<p>' + e(p.about) + '</p>',
   '<p>時間がない方は、まずポートフォリオの' + a(page('thinking/'), '「考え方」のページ') + 'をご覧ください。大事にしていることと、その根拠になった作品・研究が短く分かります。</p>',
   pic('heading-latest', 'Latest work / 最新の個人開発'),
-  '<p>' + e(p.latest.text) + '</p>',
+  '<p>' + e(p.latest.text) + (p.latest.press ? '<br>' + a(p.latest.press.url, e(p.latest.press.label) + ' ↗') : '') + '</p>',
   work(p.projects[0], 0),
   '<p><b>開発で大事にしていること</b></p>',
   '<ol>\n' + p.principles.map(x => '<li>' + e(x) + '</li>').join('\n') + '\n</ol>',
